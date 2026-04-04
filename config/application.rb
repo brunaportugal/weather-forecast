@@ -7,7 +7,6 @@ require "action_view/railtie"
 require "action_mailer/railtie"
 require "active_job/railtie"
 require "action_cable/engine"
-require "rails/test_unit/railtie"
 
 Bundler.require(*Rails.groups)
 
@@ -19,6 +18,7 @@ module WeatherForecast
 
     config.generators do |g|
       g.orm false
+      g.test_framework :rspec
     end
 
     config.x.redis_cache_url = ENV.fetch("REDIS_CACHE_URL", "redis://localhost:6379/0")

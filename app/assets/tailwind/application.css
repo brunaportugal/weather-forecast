@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+@source "../../views/**/*.html.erb";
+@source "../../javascript/**/*.js";
+@source "../../helpers/**/*.rb";

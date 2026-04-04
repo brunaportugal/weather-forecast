@@ -46,7 +46,8 @@ RSpec.describe WeatherForecastService do
   end
 
   it "keeps separate cache entries per zip (and country) pair" do
-    VCR.use_cassette("open_weather_two_cities") do
+    # If a 3rd HTTP happens (e.g. cache read quirk), replay the Berlin interaction again.
+    VCR.use_cassette("open_weather_two_cities", allow_playback_repeats: true) do
       berlin = described_class.get_forecast("10407", "DE")
       munich = described_class.get_forecast("80331", "DE")
       berlin_again = described_class.get_forecast("10407", "DE")

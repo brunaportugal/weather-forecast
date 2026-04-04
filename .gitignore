@@ -9,6 +9,10 @@
 /test/tmp/
 /test/version_tmp/
 /tmp/
+# Redis snapshot (e.g. redis-server run from app root)
+/dump.rdb
+/log/*
+!/log/.keep
 
 # Used by dotenv library to load environment variables.
 .env

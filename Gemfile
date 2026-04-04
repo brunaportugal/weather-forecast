@@ -18,6 +18,8 @@ gem "tailwindcss-rails"
 gem "jbuilder"
 # Use Redis adapter to run Action Cable in production
 gem "redis", ">= 4.0.1"
+# Rails 7.2 RedisCacheStore calls ConnectionPool.new(hash); connection_pool 3.x is keyword-only.
+gem "connection_pool", "~> 2.4"
 
 gem "open-weather-ruby-client"
 
@@ -48,6 +50,8 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  gem "rspec-rails", "~> 8.0"
 end
 
 group :development do
@@ -56,7 +60,6 @@ group :development do
 end
 
 group :test do
-  # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
-  gem "capybara"
-  gem "selenium-webdriver"
+  gem "vcr"
+  gem "webmock"
 end

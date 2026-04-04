@@ -63,3 +63,5 @@ group :test do
   gem "vcr"
   gem "webmock"
 end
+
+gem "countries", "~> 8.1"

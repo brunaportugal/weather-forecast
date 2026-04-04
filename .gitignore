@@ -11,7 +11,8 @@
 /tmp/
 
 # Used by dotenv library to load environment variables.
-# .env
+.env
+.env*.local
 
 # Ignore Byebug command history file.
 .byebug_history
@@ -54,3 +55,9 @@ build-iPhoneSimulator/
 
 # Used by RuboCop. Remote config files pulled in from inherit_from directive.
 # .rubocop-https?--*
+
+# Ignore master key for decrypting credentials and more.
+/config/master.key
+
+/app/assets/builds/*
+!/app/assets/builds/.keep

@@ -1,0 +1,55 @@
+<% content_for :title, "Weather forecast" %>
+
+<div class="w-full max-w-md mx-auto flex flex-col gap-8">
+  <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <h1 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Look up forecast</h1>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter a ZIP or postal code and optional country code (e.g. US, GB).</p>
+
+    <%= form_with url: root_path, method: :get, local: true, class: "mt-6 space-y-4" do %>
+      <div>
+        <%= label_tag :zip_code, "ZIP / postal code", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
+        <%= text_field_tag :zip_code, @zip_code,
+              placeholder: "94102",
+              autocomplete: "postal-code",
+              class: "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500" %>
+      </div>
+
+      <div>
+        <%= label_tag :country_code, "Country code", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
+        <%= text_field_tag :country_code, @country_code,
+              placeholder: "US",
+              maxlength: 2,
+              class: "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500" %>
+      </div>
+
+      <div>
+        <%= submit_tag "Get forecast",
+              class: "w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @result %>
+    <div class="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-800/50">
+      <% if @result[:error].present? %>
+        <p class="text-sm font-medium text-red-700 dark:text-red-400"><%= @result[:error] %></p>
+      <% elsif (w = @result[:data]) %>
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100"><%= w.name %></h2>
+          <% if @result[:from_cache] %>
+            <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">Cached</span>
+          <% end %>
+        </div>
+        <% if w.main&.temp_f %>
+          <p class="mt-2 text-3xl font-light tabular-nums text-slate-900 dark:text-slate-100">
+            <%= w.main.temp_f.round %>°F
+            <span class="text-lg text-slate-500 dark:text-slate-400">/ <%= w.main.temp_c.round %>°C</span>
+          </p>
+        <% end %>
+        <% if w.weather&.first %>
+          <p class="mt-1 capitalize text-slate-600 dark:text-slate-400"><%= w.weather.first.description %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,44 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.openweathermap.org/data/2.5/weather?appid=<OPENWEATHER_API_KEY>&q=Berlin,DE
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept:
+      - application/json; charset=utf-8
+      Content-Type:
+      - application/json
+      User-Agent:
+      - OpenWeather Ruby Client/0.6.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Sun, 05 Apr 2026 17:26:49 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Content-Length:
+      - '518'
+      Connection:
+      - keep-alive
+      X-Cache-Key:
+      - "/data/2.5/weather?q=berlin%2cde"
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, POST
+    body:
+      encoding: UTF-8
+      string: '{"coord":{"lon":13.4105,"lat":52.5244},"weather":[{"id":800,"main":"Clear","description":"clear
+        sky","icon":"01d"}],"base":"stations","main":{"temp":285.48,"feels_like":284.7,"temp_min":283.63,"temp_max":286.47,"pressure":1014,"humidity":74,"sea_level":1014,"grnd_level":1009},"visibility":10000,"wind":{"speed":10.28,"deg":277,"gust":15.65},"clouds":{"all":0},"dt":1775409948,"sys":{"type":2,"id":2011538,"country":"DE","sunrise":1775363501,"sunset":1775411169},"timezone":7200,"id":2950159,"name":"Berlin","cod":200}'
+  recorded_at: Sun, 05 Apr 2026 17:26:49 GMT
+recorded_with: VCR 6.4.0

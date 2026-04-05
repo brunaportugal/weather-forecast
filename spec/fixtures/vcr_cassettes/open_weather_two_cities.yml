@@ -20,12 +20,27 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      Date:
+      - Sun, 05 Apr 2026 17:26:48 GMT
       Content-Type:
       - application/json; charset=utf-8
+      Content-Length:
+      - '512'
+      Connection:
+      - keep-alive
+      X-Cache-Key:
+      - "/data/2.5/weather?zip=10407%2cde"
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, POST
     body:
       encoding: UTF-8
-      string: '{"coord":{"lon":13.4464,"lat":52.5332},"weather":[{"id":802,"main":"Clouds","description":"scattered clouds","icon":"03d"}],"base":"stations","main":{"temp":287.27,"feels_like":286.25,"temp_min":285.31,"temp_max":288.65,"pressure":1016,"humidity":58,"sea_level":1016,"grnd_level":1011},"visibility":10000,"wind":{"speed":9.39,"deg":292,"gust":15.2},"clouds":{"all":40},"dt":1775299612,"sys":{"type":2,"id":2011538,"country":"DE","sunrise":1775277232,"sunset":1775324657},"timezone":7200,"id":1,"name":"Berlin","cod":200}'
-  recorded_at: Sat, 04 Apr 2026 10:51:41 GMT
+      string: '{"coord":{"lon":13.4464,"lat":52.5332},"weather":[{"id":800,"main":"Clear","description":"clear
+        sky","icon":"01d"}],"base":"stations","main":{"temp":285.39,"feels_like":284.6,"temp_min":283.59,"temp_max":286.42,"pressure":1014,"humidity":74,"sea_level":1014,"grnd_level":1008},"visibility":10000,"wind":{"speed":10.28,"deg":277,"gust":15.65},"clouds":{"all":0},"dt":1775409986,"sys":{"type":2,"id":2011538,"country":"DE","sunrise":1775363492,"sunset":1775411161},"timezone":7200,"id":0,"name":"Berlin","cod":200}'
+  recorded_at: Sun, 05 Apr 2026 17:26:48 GMT
 - request:
     method: get
     uri: https://api.openweathermap.org/data/2.5/weather?appid=<OPENWEATHER_API_KEY>&zip=80331,DE
@@ -46,10 +61,25 @@ http_interactions:
       code: 200
       message: OK
     headers:
+      Date:
+      - Sun, 05 Apr 2026 17:26:48 GMT
       Content-Type:
       - application/json; charset=utf-8
+      Content-Length:
+      - '528'
+      Connection:
+      - keep-alive
+      X-Cache-Key:
+      - "/data/2.5/weather?zip=80331%2cde"
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, POST
     body:
-      encoding: UTF-8
-      string: '{"coord":{"lon":11.58,"lat":48.14},"weather":[{"id":800,"main":"Clear","description":"clear sky","icon":"01d"}],"base":"stations","main":{"temp":280.0,"feels_like":279.0,"temp_min":278.0,"temp_max":282.0,"pressure":1015,"humidity":60},"visibility":10000,"wind":{"speed":3.0,"deg":180},"clouds":{"all":0},"dt":1775299612,"sys":{"type":2,"id":1275,"country":"DE","sunrise":1775277232,"sunset":1775324657},"timezone":7200,"id":2,"name":"Munich","cod":200}'
-  recorded_at: Sat, 04 Apr 2026 10:51:42 GMT
+      encoding: ASCII-8BIT
+      string: !binary |-
+        eyJjb29yZCI6eyJsb24iOjExLjU3MSwibGF0Ijo0OC4xMzQ1fSwid2VhdGhlciI6W3siaWQiOjUwMCwibWFpbiI6IlJhaW4iLCJkZXNjcmlwdGlvbiI6ImxpZ2h0IHJhaW4iLCJpY29uIjoiMTBkIn1dLCJiYXNlIjoic3RhdGlvbnMiLCJtYWluIjp7InRlbXAiOjI5My41NSwiZmVlbHNfbGlrZSI6MjkzLjQ3LCJ0ZW1wX21pbiI6Mjg5LjcsInRlbXBfbWF4IjoyOTMuNTUsInByZXNzdXJlIjoxMDIwLCJodW1pZGl0eSI6NzAsInNlYV9sZXZlbCI6MTAyMCwiZ3JuZF9sZXZlbCI6OTU3fSwidmlzaWJpbGl0eSI6MTAwMDAsIndpbmQiOnsic3BlZWQiOjQuNDgsImRlZyI6MjcxLCJndXN0IjoxMS41OH0sInJhaW4iOnsiMWgiOjAuNDV9LCJjbG91ZHMiOnsiYWxsIjo0N30sImR0IjoxNzc1NDEwMDA4LCJzeXMiOnsidHlwZSI6MSwiaWQiOjEzMDcsImNvdW50cnkiOiJERSIsInN1bnJpc2UiOjE3NzUzNjQyNDksInN1bnNldCI6MTc3NTQxMTMwNX0sInRpbWV6b25lIjo3MjAwLCJpZCI6MCwibmFtZSI6Ik3DvG5jaGVuIiwiY29kIjoyMDB9
+  recorded_at: Sun, 05 Apr 2026 17:26:48 GMT
 recorded_with: VCR 6.4.0

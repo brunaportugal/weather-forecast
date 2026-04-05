@@ -3,20 +3,55 @@
 <div class="w-full max-w-md mx-auto flex flex-col gap-8">
   <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <h1 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Look up forecast</h1>
-    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Enter a ZIP or postal code and optional country (search by name or code).</p>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Search by ZIP/postal code or by city name. A country code is always required.</p>
 
-    <%= form_with url: root_path, method: :get, local: true, class: "mt-6 space-y-4" do %>
-      <div>
-        <%= label_tag :zip_code, "ZIP/Postal Code", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
+    <%= form_with url: root_path, method: :get, local: true, class: "mt-6 space-y-4", data: { controller: "search-mode" } do %>
+      <fieldset>
+        <legend class="text-sm font-medium text-slate-700 dark:text-slate-300">Search by</legend>
+        <div class="mt-2 flex flex-wrap gap-4">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <%= radio_button_tag :search_mode, "zip", @search_mode != "city",
+                  data: { action: "change->search-mode#sync" },
+                  class: "h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-800" %>
+            <span>ZIP / postal code</span>
+          </label>
+          <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <%= radio_button_tag :search_mode, "city", @search_mode == "city",
+                  data: { action: "change->search-mode#sync" },
+                  class: "h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-800" %>
+            <span>City + country</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div data-search-mode-target="zipPanel" class="<%= @search_mode == "city" ? "hidden" : "" %>">
+        <%= label_tag :zip_code, "ZIP / postal code", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
         <%= text_field_tag :zip_code, @zip_code,
               placeholder: "94102",
               autocomplete: "postal-code",
-              class: "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500" %>
+              disabled: @search_mode == "city",
+              data: { search_mode_target: "zipInput" },
+              class: "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900" %>
+      </div>
+
+      <div data-search-mode-target="cityPanel" class="<%= @search_mode != "city" ? "hidden" : "" %>">
+        <%= label_tag :city, "City", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
+        <%= text_field_tag :city, @city,
+              placeholder: "Berlin",
+              autocomplete: "address-level2",
+              disabled: @search_mode != "city",
+              data: { search_mode_target: "cityInput" },
+              class: "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900" %>
       </div>
 
       <div class="relative" data-controller="country-combobox">
         <%= label_tag :country_code_search, "Country", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
-        <%= hidden_field_tag :country_code, @country_code, data: { country_combobox_target: "hidden" } %>
+        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-500">Required (ISO country code).</p>
+        <%= hidden_field_tag :country_code, @country_code,
+              data: {
+                country_combobox_target: "hidden",
+                search_mode_target: "countryHidden"
+              } %>
         <div class="relative mt-1">
           <%= tag.input type: "text",
                 id: "country_code_search",
@@ -66,6 +101,20 @@
       </div>
 
       <div>
+        <%= label_tag :units, "Temperature units", class: "block text-sm font-medium text-slate-700 dark:text-slate-300" %>
+        <%= select_tag :units,
+              options_for_select(
+                [
+                  [ "Kelvin", "standard" ],
+                  [ "Celsius", "metric" ],
+                  [ "Fahrenheit", "imperial" ]
+                ],
+                @units
+              ),
+              class: "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" %>
+      </div>
+
+      <div>
         <%= submit_tag "Get forecast",
               class: "w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900" %>
       </div>
@@ -83,11 +132,13 @@
             <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">Cached</span>
           <% end %>
         </div>
-        <% if w.main&.temp_f %>
-          <p class="mt-2 text-3xl font-light tabular-nums text-slate-900 dark:text-slate-100">
-            <%= w.main.temp_f.round %>°F
-            <span class="text-lg text-slate-500 dark:text-slate-400">/ <%= w.main.temp_c.round %>°C</span>
-          </p>
+        <% temp_label = format_weather_temperature(w.main, @units) %>
+        <% if temp_label.present? %>
+          <p class="mt-2 text-3xl font-light tabular-nums text-slate-900 dark:text-slate-100"><%= temp_label %></p>
+        <% end %>
+        <% feels_label = format_weather_feels_like(w.main, @units) %>
+        <% if feels_label.present? %>
+          <p class="mt-1 text-lg font-light tabular-nums text-slate-600 dark:text-slate-400">Feels like <%= feels_label %></p>
         <% end %>
         <% if w.weather&.first %>
           <p class="mt-1 capitalize text-slate-600 dark:text-slate-400"><%= w.weather.first.description %></p>

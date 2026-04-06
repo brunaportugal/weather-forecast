@@ -30,7 +30,8 @@ RSpec.describe WeatherForecastService do
       result = described_class.get_forecast(zip_code: "00000", country_code: "US")
 
       expect(result[:data]).to be_nil
-      expect(result[:error]).to be_present
+      expect(result[:error]).to include("couldn't find the weather")
+      expect(result[:error]).not_to include("include_request")
       expect(result[:from_cache]).to be false
     end
   end

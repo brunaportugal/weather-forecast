@@ -25,7 +25,7 @@ class WeatherForecastService
         when :zip then fetch_weather_by_zip(primary, country_code)
         end
       rescue => e
-        return { data: nil, error: e.message, from_cache: false }
+        return { data: nil, error: OpenWeatherErrorMessage.for(e), from_cache: false }
       end
 
       Rails.cache.write(cache_key, fresh_data, expires_in: FORECAST_CACHE_TTL)

@@ -137,8 +137,11 @@
     <% if @result %>
       <div class="mx-auto flex w-full min-w-0 max-w-md shrink-0 flex-col lg:mx-0 lg:h-full lg:min-h-0">
       <% if @result[:error].present? %>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-800/50 lg:flex lg:h-full lg:items-center lg:justify-center">
-          <p class="text-sm font-medium text-red-700 dark:text-red-400"><%= @result[:error] %></p>
+        <div class="rounded-xl border border-red-200/80 bg-red-50/90 p-6 shadow-sm dark:border-red-900/50 dark:bg-red-950/40 lg:flex lg:h-full lg:items-center lg:justify-center" role="alert">
+          <div class="w-full space-y-2">
+            <p class="text-sm font-semibold text-red-900 dark:text-red-200">Can't load forecast</p>
+            <%= simple_format @result[:error], class: "text-sm leading-relaxed text-red-800 dark:text-red-300/95" %>
+          </div>
         </div>
       <% elsif (w = @result[:data]) %>
         <% card = weather_card_style_for(w) %>

@@ -28,23 +28,23 @@
 
 @layer base {
   :root {
-    --background: 250 100% 98%;
-    --foreground: 263 70% 15%;
+    --background: 183 35% 98%;
+    --foreground: 183 45% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 263 70% 15%;
+    --card-foreground: 183 45% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 263 70% 15%;
+    --popover-foreground: 183 45% 14%;
 
-    --primary: 263 70% 50%;
+    --primary: 183 81.2% 35.5%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 230 80% 56%;
+    --secondary: 183.2 80.4% 32%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 250 30% 93%;
-    --muted-foreground: 250 10% 45%;
+    --muted: 183 22% 93%;
+    --muted-foreground: 183 12% 42%;
 
     --accent: 38 92% 50%;
     --accent-foreground: 0 0% 100%;
@@ -52,23 +52,23 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 250 30% 88%;
-    --input: 250 30% 88%;
-    --ring: 263 70% 50%;
+    --border: 183 18% 87%;
+    --input: 183 18% 87%;
+    --ring: 183 81.2% 35.5%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 263 70% 50%;
+    --sidebar-primary: 183 81.2% 35.5%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 30% 93%;
-    --sidebar-accent-foreground: 263 70% 15%;
-    --sidebar-border: 250 30% 88%;
-    --sidebar-ring: 263 70% 50%;
+    --sidebar-accent: 183 22% 93%;
+    --sidebar-accent-foreground: 183 45% 14%;
+    --sidebar-border: 183 18% 87%;
+    --sidebar-ring: 183 81.2% 35.5%;
 
-    --weather-violet: 263 70% 50%;
-    --weather-indigo: 230 80% 56%;
+    --weather-violet: 183 81.2% 35.5%;
+    --weather-indigo: 183.2 80.4% 32%;
     --weather-amber: 38 92% 50%;
     --weather-rose: 350 80% 55%;
     --weather-sky: 199 89% 48%;

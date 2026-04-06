@@ -19,7 +19,7 @@ gem "jbuilder"
 # Use Redis adapter to run Action Cable in production
 gem "redis", ">= 4.0.1"
 # Rails 7.2 RedisCacheStore calls ConnectionPool.new(hash); connection_pool 3.x is keyword-only.
-gem "connection_pool", "~> 2.4"
+gem "connection_pool", "~> 3.0"
 
 gem "open-weather-ruby-client"
 

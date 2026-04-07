@@ -19,6 +19,9 @@ To access it in production: https://weather-forecast.fly.dev/
 - **`Rails.cache` + `redis_cache_store`:** Gives a **30-minute TTL** in one place. Keys include search mode, city or zip, and country.
 - **Country required:** OpenWeather needs country context for zip and many city queries. The UI uses a single dropdown/combobox rather than a free-text field for better UX.
 - **`countries` gem:** Provides up-to-date ISO-3166 metadata, flags, and sorting without maintaining a static country list in the repo.
+- **VCR + WebMock:** Service specs replay recorded HTTP from `spec/fixtures/vcr_cassettes` instead of calling OpenWeather on every run, so CI stays fast and offline. The real API key is redacted in those files. A custom URI matcher accepts simple query-string differences (param order or optional client params) so playback stays stable across environments.
+  - **Re-record by deleting cassettes:** From the project root, remove the YAML you want replaced (for example `rm spec/fixtures/vcr_cassettes/open_weather_*.yml`, or delete a single file). Ensure `OPENWEATHER_API_KEY` is set (`.env` or credentials: see **Running locally**). Then run `bin/rspec spec/services/weather_forecast_service_spec.rb`.
+  - **Re-record without deleting:** Run `VCR_RECORD_MODE=all bin/rspec spec/services/weather_forecast_service_spec.rb` to overwrite existing cassettes, or `VCR_RECORD_MODE=new_episodes bin/rspec spec/services/weather_forecast_service_spec.rb` to append new HTTP exchanges.
 
 ## Running locally
 

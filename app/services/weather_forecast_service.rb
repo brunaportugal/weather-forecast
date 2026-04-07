@@ -24,10 +24,10 @@ class WeatherForecastService
         begin
           fresh_data =
             case search_mode
-            when :city then fetch_weather_by_city(search_input, country_code)
-            when :zip then fetch_weather_by_zip(search_input, country_code)
+            when :city then fetch_current_weather(city: search_input, country: country_code)
+            when :zip then fetch_current_weather(zip: search_input, country: country_code)
             end
-        rescue => e
+        rescue StandardError => e
           return { data: nil, error: OpenWeatherErrorMessage.for(e), from_cache: false }
         end
 
@@ -45,14 +45,9 @@ class WeatherForecastService
       [ "weather_forecast", search_mode.to_s, primary_part, country_part ]
     end
 
-    def fetch_weather_by_zip(zip_code, country_code)
+    def fetch_current_weather(**query)
       enforce_open_weather_rate_limit!
-      OpenWeather::Client.new(api_key: resolve_open_weather_api_key).current_weather(zip: zip_code, country: country_code)
-    end
-
-    def fetch_weather_by_city(city, country_code)
-      enforce_open_weather_rate_limit!
-      OpenWeather::Client.new(api_key: resolve_open_weather_api_key).current_weather(city: city, country: country_code)
+      OpenWeather::Client.new(api_key: resolve_open_weather_api_key).current_weather(**query)
     end
 
     def enforce_open_weather_rate_limit!

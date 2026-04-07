@@ -35,8 +35,6 @@ class OpenWeatherErrorMessage
       "Your weather API key was rejected."
     when 403
       "Access to the weather API was denied."
-    when 500, 502, 503, 504
-      server_error_copy
     when 400..499
       client_error_with_optional_detail
     when 500..599

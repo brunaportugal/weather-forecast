@@ -1,4 +1,7 @@
 module WeatherForecastHelper
+  SORTED_COUNTRIES_LIST =
+    ISO3166::Country.all.sort_by { |country| country.iso_short_name.downcase }.freeze
+
   def weather_card_style_for(weather_data)
     weather_main = weather_data.weather&.first&.main.to_s
     weather_description = weather_data.weather&.first&.description.to_s.strip
@@ -30,7 +33,7 @@ module WeatherForecastHelper
   end
 
   def sorted_countries
-    ISO3166::Country.all.sort_by { |country| country.iso_short_name.downcase }
+    SORTED_COUNTRIES_LIST
   end
 
   def flag_emoji_for_country_code(country_code)

@@ -57,13 +57,13 @@ export default class extends Controller {
   }
 
   filter() {
-    const q = this.searchTarget.value.toLowerCase().trim()
+    const searchQuery = this.searchTarget.value.toLowerCase().trim()
 
     this.rowTargets.forEach((row, index) => {
       const label = (row.dataset.label || "").toLowerCase()
       let hide
-      if (q.length > 0) {
-        hide = !label.includes(q)
+      if (searchQuery.length > 0) {
+        hide = !label.includes(searchQuery)
       } else {
         hide = index >= INITIAL_LIST_PEEK
       }

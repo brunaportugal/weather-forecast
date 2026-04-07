@@ -60,7 +60,8 @@ class WeatherForecastService
     end
 
     def resolve_open_weather_api_key
-      Rails.application.credentials.dig(:open_weather_api_key).to_s.strip
+      from_credentials = Rails.application.credentials.dig(:open_weather_api_key).to_s.strip.presence
+      from_credentials || ENV.fetch("OPENWEATHER_API_KEY", "").to_s.strip.presence || ""
     end
   end
 end

@@ -29,6 +29,24 @@ RSpec.describe WeatherForecastService do
     Rails.cache = original_cache
   end
 
+  describe ".resolve_open_weather_api_key" do
+    after { ENV.delete("OPENWEATHER_API_KEY") }
+
+    it "uses credentials when present" do
+      allow(Rails.application.credentials).to receive(:dig).with(:open_weather_api_key).and_return("from_credentials")
+      ENV["OPENWEATHER_API_KEY"] = "from_env"
+
+      expect(described_class.send(:resolve_open_weather_api_key)).to eq("from_credentials")
+    end
+
+    it "falls back to OPENWEATHER_API_KEY when credential is blank" do
+      allow(Rails.application.credentials).to receive(:dig).with(:open_weather_api_key).and_return(nil)
+      ENV["OPENWEATHER_API_KEY"] = "  from_env  "
+
+      expect(described_class.send(:resolve_open_weather_api_key)).to eq("from_env")
+    end
+  end
+
   it "calls OpenWeather once, then returns cached result" do
     VCR.use_cassette("open_weather_current_weather") do
       first = described_class.get_forecast(zip_code: "10407", country_code: "DE")

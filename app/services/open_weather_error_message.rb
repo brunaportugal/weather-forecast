@@ -1,4 +1,10 @@
 class OpenWeatherErrorMessage
+  class RateLimited < StandardError
+    def response_status
+      429
+    end
+  end
+
   def self.for(exception)
     new(exception).to_s
   end
@@ -8,6 +14,8 @@ class OpenWeatherErrorMessage
   end
 
   def to_s
+    return rate_limit_copy if @exception.is_a?(RateLimited)
+
     if connection_failure?
       return "We couldn't reach the weather service. Check your connection and try again."
     end

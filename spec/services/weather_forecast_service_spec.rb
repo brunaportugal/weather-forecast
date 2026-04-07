@@ -3,6 +3,24 @@ require "rails_helper"
 RSpec.describe WeatherForecastService do
   OPENWEATHER_PATH_PATTERN = %r{api\.openweathermap\.org/data/2\.5/weather}
 
+  class StubCurrentWeather
+    attr_reader :name
+
+    def initialize(name)
+      @name = name
+    end
+  end
+
+  class StubOpenWeatherClient
+    def initialize(payload)
+      @payload = payload
+    end
+
+    def current_weather(*)
+      @payload
+    end
+  end
+
   around do |example|
     original_cache = Rails.cache
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
@@ -47,7 +65,6 @@ RSpec.describe WeatherForecastService do
   end
 
   it "keeps separate cache entries per zip (and country) pair" do
-    # If a 3rd HTTP happens (e.g. cache read quirk), replay the Berlin interaction again.
     VCR.use_cassette("open_weather_two_cities", allow_playback_repeats: true) do
       berlin = described_class.get_forecast(zip_code: "10407", country_code: "DE")
       munich = described_class.get_forecast(zip_code: "80331", country_code: "DE")
@@ -89,5 +106,27 @@ RSpec.describe WeatherForecastService do
     expect(result[:data]).to be_nil
     expect(result[:error]).to eq("Country is required.")
     expect(result[:from_cache]).to be false
+  end
+
+  it "returns a rate limit error after the configured number of API calls in the same minute" do
+    stub_const("#{described_class}::OPEN_WEATHER_MAX_REQUESTS_PER_MINUTE", 3)
+    payload = StubCurrentWeather.new("Stub")
+    client = StubOpenWeatherClient.new(payload)
+    allow(OpenWeather::Client).to receive(:new).with(api_key: "test").and_return(client)
+    allow(described_class).to receive(:resolve_open_weather_api_key).and_return("test")
+
+    distinct_zip_codes = %w[20000 20001 20002]
+
+    distinct_zip_codes.each do |zip_code|
+      result = described_class.get_forecast(zip_code: zip_code, country_code: "US")
+      expect(result[:error]).to be_nil
+      expect(result[:from_cache]).to be false
+    end
+
+    blocked = described_class.get_forecast(zip_code: "20003", country_code: "US")
+    expect(blocked[:data]).to be_nil
+    expect(blocked[:error]).to include("Too many requests")
+    expect(blocked[:from_cache]).to be false
+    expect(OpenWeather::Client).to have_received(:new).exactly(3).times
   end
 end

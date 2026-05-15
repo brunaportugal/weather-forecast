@@ -39,7 +39,7 @@
 
         <div data-search-mode-target="zipPanel" class="<%= @search_mode == "city" ? "hidden" : "" %>">
           <%= label_tag :zip_code, "Zip code", class: "mb-2 block text-sm font-semibold text-card-foreground" %>
-          <%= text_field_tag :zip_code, @zip_code,
+          <%= text_field_tag :zip_code, (@search_mode == :city ? nil : @search_param),
                 placeholder: "94102",
                 autocomplete: "postal-code",
                 disabled: @search_mode == "city",
@@ -49,7 +49,7 @@
 
         <div data-search-mode-target="cityPanel" class="<%= @search_mode != "city" ? "hidden" : "" %>">
           <%= label_tag :city, "City", class: "mb-2 block text-sm font-semibold text-card-foreground" %>
-          <%= text_field_tag :city, @city,
+          <%= text_field_tag :city, (@search_mode == :city ? @search_param : nil),
                 placeholder: "Berlin",
                 autocomplete: "address-level2",
                 disabled: @search_mode != "city",

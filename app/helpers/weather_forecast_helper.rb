@@ -2,6 +2,21 @@ module WeatherForecastHelper
   SORTED_COUNTRIES_LIST =
     ISO3166::Country.all.sort_by { |country| country.iso_short_name.downcase }.freeze
 
+  UNITS_LOOKUP = {
+    metric: {
+      field_suffix: "c",
+      unit: " °C"
+    },
+    imperial: {
+      field_suffix: "f",
+      unit: " °F"
+    },
+    standard: {
+      field_suffix: "k",
+      unit: " K"
+    }
+  }
+
   def weather_card_style_for(weather_data)
     weather_main = weather_data.weather&.first&.main.to_s
     weather_description = weather_data.weather&.first&.description.to_s.strip
@@ -18,18 +33,10 @@ module WeatherForecastHelper
 
   def weather_temperature_parts(main, units, field)
     return nil if main.blank?
-    return nil if main.send(field).nil?
+    lookup = UNITS_LOOKUP[units.to_sym]
+    return nil if lookup.blank?
 
-    case units.to_s
-    when "metric"
-      [ main.send("#{field}_c").round.to_s, "°C" ]
-    when "imperial"
-      [ main.send("#{field}_f").round.to_s, "°F" ]
-    when "standard"
-      [ main.send("#{field}_k").round(1).to_s, " K" ]
-    else
-      nil
-    end
+    [ main.send("#{field}_#{lookup[:field_suffix]}").round.to_s, lookup[:unit] ]
   end
 
   def sorted_countries

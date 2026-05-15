@@ -3,24 +3,6 @@ require "rails_helper"
 RSpec.describe WeatherForecastService do
   OPENWEATHER_PATH_PATTERN = %r{api\.openweathermap\.org/data/2\.5/weather}
 
-  class StubCurrentWeather
-    attr_reader :name
-
-    def initialize(name)
-      @name = name
-    end
-  end
-
-  class StubOpenWeatherClient
-    def initialize(payload)
-      @payload = payload
-    end
-
-    def current_weather(*)
-      @payload
-    end
-  end
-
   around do |example|
     original_cache = Rails.cache
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
@@ -29,52 +11,33 @@ RSpec.describe WeatherForecastService do
     Rails.cache = original_cache
   end
 
-  describe ".resolve_open_weather_api_key" do
-    after { ENV.delete("OPENWEATHER_API_KEY") }
-
-    it "uses credentials when present" do
-      allow(Rails.application.credentials).to receive(:dig).with(:open_weather_api_key).and_return("from_credentials")
-      ENV["OPENWEATHER_API_KEY"] = "from_env"
-
-      expect(described_class.send(:resolve_open_weather_api_key)).to eq("from_credentials")
-    end
-
-    it "falls back to OPENWEATHER_API_KEY when credential is blank" do
-      allow(Rails.application.credentials).to receive(:dig).with(:open_weather_api_key).and_return(nil)
-      ENV["OPENWEATHER_API_KEY"] = "  from_env  "
-
-      expect(described_class.send(:resolve_open_weather_api_key)).to eq("from_env")
-    end
-  end
-
   it "calls OpenWeather once, then returns cached result" do
     VCR.use_cassette("open_weather_current_weather") do
-      first = described_class.get_forecast(zip_code: "10407", country_code: "DE")
-      expect(first[:error]).to be_nil
+      first = described_class.get_forecast(search_mode: :zip, search_param: "10407", country_code: "DE")
       expect(first[:from_cache]).to be false
       expect(first[:data].name).to be_present
 
-      second = described_class.get_forecast(zip_code: "10407", country_code: "DE")
-      expect(second[:error]).to be_nil
+      second = described_class.get_forecast(search_mode: :zip, search_param: "10407", country_code: "DE")
       expect(second[:from_cache]).to be true
       expect(second[:data].name).to eq(first[:data].name)
     end
   end
 
-  it "returns an error when the API responds with 404" do
+  it "raises NotFound when the API responds with 404" do
     VCR.use_cassette("open_weather_not_found") do
-      result = described_class.get_forecast(zip_code: "00000", country_code: "US")
-
-      expect(result[:data]).to be_nil
-      expect(result[:error]).to include("couldn't find the weather")
-      expect(result[:error]).not_to include("include_request")
-      expect(result[:from_cache]).to be false
+      expect {
+        described_class.get_forecast(search_mode: :zip, search_param: "00000", country_code: "US")
+      }.to raise_error(WeatherForecast::NotFound, /couldn't find the weather/)
     end
   end
 
   it "does not cache failed API responses, so the next call hits the API again" do
     VCR.use_cassette("open_weather_not_found", allow_playback_repeats: true) do
-      2.times { described_class.get_forecast(zip_code: "00000", country_code: "US") }
+      2.times do
+        described_class.get_forecast(search_mode: :zip, search_param: "00000", country_code: "US")
+      rescue WeatherForecast::Error
+        # expected
+      end
 
       expect(WebMock).to have_requested(:get, OPENWEATHER_PATH_PATTERN).with(
         query: hash_including("zip" => "00000,US")
@@ -84,9 +47,9 @@ RSpec.describe WeatherForecastService do
 
   it "keeps separate cache entries per zip (and country) pair" do
     VCR.use_cassette("open_weather_two_cities", allow_playback_repeats: true) do
-      berlin = described_class.get_forecast(zip_code: "10407", country_code: "DE")
-      munich = described_class.get_forecast(zip_code: "80331", country_code: "DE")
-      berlin_again = described_class.get_forecast(zip_code: "10407", country_code: "DE")
+      berlin = described_class.get_forecast(search_mode: :zip, search_param: "10407", country_code: "DE")
+      munich = described_class.get_forecast(search_mode: :zip, search_param: "80331", country_code: "DE")
+      berlin_again = described_class.get_forecast(search_mode: :zip, search_param: "10407", country_code: "DE")
 
       expect(berlin[:from_cache]).to be false
       expect(munich[:from_cache]).to be false
@@ -102,49 +65,30 @@ RSpec.describe WeatherForecastService do
 
   it "fetches by city and country without using zip" do
     VCR.use_cassette("open_weather_city_berlin") do
-      result = described_class.get_forecast(city: "Berlin", country_code: "DE")
+      result = described_class.get_forecast(search_mode: :city, search_param: "Berlin", country_code: "DE")
 
-      expect(result[:error]).to be_nil
       expect(result[:from_cache]).to be false
       expect(result[:data].name).to eq("Berlin")
     end
   end
 
-  it "returns a clear error when city is given without country" do
-    result = described_class.get_forecast(city: "Paris", country_code: "")
-
-    expect(result[:data]).to be_nil
-    expect(result[:error]).to eq("Country is required.")
-    expect(result[:from_cache]).to be false
+  it "raises InvalidInput when city is given without country" do
+    expect {
+      described_class.get_forecast(search_mode: :city, search_param: "Paris", country_code: "")
+    }.to raise_error(WeatherForecast::InvalidInput, "Country is required.")
   end
 
-  it "returns a clear error when zip is given without country" do
-    result = described_class.get_forecast(zip_code: "94102", country_code: "")
-
-    expect(result[:data]).to be_nil
-    expect(result[:error]).to eq("Country is required.")
-    expect(result[:from_cache]).to be false
+  it "raises InvalidInput when zip is given without country" do
+    expect {
+      described_class.get_forecast(search_mode: :zip, search_param: "94102", country_code: "")
+    }.to raise_error(WeatherForecast::InvalidInput, "Country is required.")
   end
 
-  it "returns a rate limit error after the configured number of API calls in the same minute" do
-    stub_const("#{described_class}::OPEN_WEATHER_MAX_REQUESTS_PER_MINUTE", 3)
-    payload = StubCurrentWeather.new("Stub")
-    client = StubOpenWeatherClient.new(payload)
-    allow(OpenWeather::Client).to receive(:new).with(api_key: "test").and_return(client)
-    allow(described_class).to receive(:resolve_open_weather_api_key).and_return("test")
+  it "surfaces a rate limit error raised by OpenWeatherService" do
+    allow(OpenWeatherService).to receive(:current_weather).and_raise(WeatherForecast::RateLimited)
 
-    distinct_zip_codes = %w[20000 20001 20002]
-
-    distinct_zip_codes.each do |zip_code|
-      result = described_class.get_forecast(zip_code: zip_code, country_code: "US")
-      expect(result[:error]).to be_nil
-      expect(result[:from_cache]).to be false
-    end
-
-    blocked = described_class.get_forecast(zip_code: "20003", country_code: "US")
-    expect(blocked[:data]).to be_nil
-    expect(blocked[:error]).to include("Too many requests")
-    expect(blocked[:from_cache]).to be false
-    expect(OpenWeather::Client).to have_received(:new).exactly(3).times
+    expect {
+      described_class.get_forecast(search_mode: :zip, search_param: "10407", country_code: "DE")
+    }.to raise_error(WeatherForecast::RateLimited, /Too many requests/)
   end
 end

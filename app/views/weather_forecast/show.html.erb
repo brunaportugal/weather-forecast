@@ -134,13 +134,13 @@
     </div>
     </div>
 
-    <% if @result %>
+    <% if @error.present? || @result %>
       <div class="mx-auto flex w-full min-w-0 max-w-md shrink-0 flex-col lg:mx-0 lg:h-full lg:min-h-0">
-      <% if @result[:error].present? %>
+      <% if @error.present? %>
         <div class="rounded-xl border border-red-200/80 bg-red-50/90 p-6 shadow-sm lg:flex lg:h-full lg:items-center lg:justify-center" role="alert">
           <div class="w-full space-y-2">
             <p class="text-sm font-semibold text-red-900">Can't load forecast</p>
-            <%= simple_format @result[:error], class: "text-sm leading-relaxed text-red-800" %>
+            <%= simple_format @error, class: "text-sm leading-relaxed text-red-800" %>
           </div>
         </div>
       <% elsif (weather_data = @result[:data]) %>

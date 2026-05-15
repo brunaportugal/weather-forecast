@@ -1,4 +1,6 @@
 class WeatherForecastController < ApplicationController
+  rescue_from WeatherForecast::Error, with: :handle_weather_error
+
   UNITS = %w[standard metric imperial].freeze
   SEARCH_MODES = {
     zip: :zip_code,
@@ -15,5 +17,12 @@ class WeatherForecastController < ApplicationController
     if params[:commit].present?
       @result = WeatherForecastService.get_forecast(search_mode: @search_mode, search_param: @search_param, country_code: @country_code)
     end
+  end
+
+  private
+
+  def handle_weather_error(exception)
+    @error = exception.message
+    render :show
   end
 end

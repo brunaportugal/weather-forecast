@@ -19,7 +19,7 @@ class OpenWeatherService
       count = Rails.cache.increment(key, 1, expires_in: 2.minutes)
       return if count.nil?
 
-      raise OpenWeatherErrorMessage::RateLimited if count > MAX_REQUESTS_PER_MINUTE
+      raise WeatherForecast::RateLimited if count > MAX_REQUESTS_PER_MINUTE
     end
 
     def resolve_api_key

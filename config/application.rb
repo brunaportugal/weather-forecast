@@ -15,6 +15,7 @@ module WeatherForecast
     config.load_defaults 7.2
 
     config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_paths << Rails.root.join("app/errors")
 
     config.generators do |g|
       g.orm false

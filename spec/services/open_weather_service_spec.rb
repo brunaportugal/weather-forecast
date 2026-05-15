@@ -70,7 +70,7 @@ RSpec.describe OpenWeatherService do
 
       expect {
         described_class.current_weather(search_mode: :city, search_param: "Berlin", country_code: "DE")
-      }.to raise_error(OpenWeatherErrorMessage::RateLimited)
+      }.to raise_error(WeatherForecast::RateLimited)
     end
 
     it "does not raise when count cannot be read from cache" do
